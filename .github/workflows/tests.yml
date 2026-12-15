@@ -18,3 +18,49 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
       - run: ./vendor/bin/pest
+
+  deploy:
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: deploy-production
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: SSH vorbereiten
+        env:
+          SSH_KEY: ${{ secrets.KAS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KAS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Dateien übertragen
+        env:
+          TARGET: ${{ secrets.KAS_USER }}@${{ secrets.KAS_HOST }}:${{ secrets.KAS_PATH }}/
+        run: |
+          rsync -az --delete \
+            --exclude='/.env' --exclude='/storage/' --exclude='/database/*.sqlite' \
+            --exclude='/tests/' --exclude='/.git*' --exclude='/node_modules/' \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
+            ./ "$TARGET"
+
+      - name: Migrieren und Caches bauen
+        env:
+          PHP_BIN: ${{ vars.KAS_PHP_BIN || 'php' }}
+          KAS_USER: ${{ secrets.KAS_USER }}
+          KAS_HOST: ${{ secrets.KAS_HOST }}
+          KAS_PATH: ${{ secrets.KAS_PATH }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$KAS_USER@$KAS_HOST" \
+            "cd '$KAS_PATH' && $PHP_BIN artisan optimize:clear && $PHP_BIN artisan migrate --force && $PHP_BIN artisan config:cache && $PHP_BIN artisan route:cache && $PHP_BIN artisan event:cache"

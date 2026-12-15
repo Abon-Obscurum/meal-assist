@@ -115,9 +115,15 @@ score(R) = wP·Protein + wE·Einkauf + wV·Vorbereitung + wR·Reste + wB·Bewert
 
 ## Stand
 
-- [x] Laravel-Setup, install:api (Sanctum), Pest, PSR-4-Autoload
-- [x] `Domain\Shared\Dimension` (Enum: Mass/Volume/Count, baseUnitCode) + Tests
-- [ ] `Domain\Shared\Unit` – in Arbeit: UnitTest Test 1 fertig; offen: Test toBase=0 → InvalidArgumentException, Test `Unit::base()`, dann Klasse
-- [ ] `Domain\Shared\Quantity` (toBase, add, subtractClamped, multiply, isZero, equals) + `IncompatibleUnits` + `Units` (Standard-Einheiten)
-- [ ] Schritt 2: `Domain\Ingredient` (Category-Enum, UnitConversion, Ingredient-Entity mit toBase über zutatenspezifische Umrechnung)
-- [ ] Danach: Recipe/RecipeItem/Components, Migrations, Repositories, Scorer, Planer, API, Frontend
+- [x] Laravel-Setup, Sanctum, Pest, PSR-4-Autoload
+- [x] `Domain\Shared` (Dimension, Unit, Units, Quantity)
+- [x] Domain: Ingredient, Recipe/Catalog, Pantry, Plan, Scorer, Planer, Tageszuteilung, Einkaufsliste, CookLog
+- [x] Application (Ports, UseCases), Migrations, Eloquent-Repositories
+- [x] API `/api/v1` mit Token-Login, `php artisan app:create-user <email>`
+- [x] Ingredient-Aliase + URL-Import als Vorschau (`POST recipes/import`)
+- [x] Duplikate zusammenführen (`POST ingredients/{id}/merge`)
+- [x] Test-Workflow (GitHub Actions)
+- [ ] Scramble: installiert, Resources noch nicht typisiert
+- [ ] Deployment auf KAS
+- [ ] BLS-Nährwerte, Preise
+- [ ] Frontend

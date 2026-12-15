@@ -21,11 +21,11 @@ Andere Apps finden selten gut kombinierbare Rezepte. Meal-assist plant eine Woch
 | OpenAPI via Scramble | Resources und Requests typisiert |
 | Deployment auf All-Inkl (KAS) | Workflow vorbereitet, siehe [DEPLOY.md](DEPLOY.md) |
 | BLS-Nährwerte, Preise | geplant |
-| Frontend (React, PWA) | geplant |
+| Frontend (React, Vite, PWA) | Gerüst mit Login, Rezeptliste und Wochenplaner |
 
 ## Architektur
 
-Monorepo, aktuell nur `backend/`. Das Backend ist eine headless JSON-API mit Laravel und Sanctum (Token-Auth). Der Code folgt der hexagonalen Architektur, Abhängigkeiten zeigen nach innen:
+Monorepo mit `backend/` (Laravel) und `frontend/` (React). Das Backend ist eine headless JSON-API mit Laravel und Sanctum (Token-Auth). Der Code folgt der hexagonalen Architektur, Abhängigkeiten zeigen nach innen:
 
 - `src/Domain/`: reines PHP ohne Laravel (Value Objects, Entities, Scorer, Planer)
 - `src/Application/`: UseCases und Ports (Interfaces)
@@ -57,6 +57,20 @@ docker compose exec app php artisan app:create-user du@example.de
 ```
 
 Die API läuft dann auf `http://localhost:8000`, MySQL auf `127.0.0.1:3307` (User/Passwort/DB: `meal`/`meal`/`meal_assist`). Logs und Container-Status siehst du in `lazydocker`. Stoppen mit `docker compose down`, Datenbank zurücksetzen mit `docker compose down -v`.
+
+### Frontend
+
+React, Vite, TypeScript, TanStack Query, PWA-Plugin. Der Dev-Server leitet `/api` an `localhost:8000` weiter (Docker-Setup oben).
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
+npm run gen:api    # Schema aus Scramble exportieren und src/api/schema.d.ts neu erzeugen
+npm run build
+```
+
+Nach jeder API-Änderung `npm run gen:api` ausführen, dann prüft `tsc` die Aufrufe gegen den neuen Vertrag. TypeScript steht auf 5.9, weil `openapi-typescript` TS 7 noch nicht unterstützt.
 
 ### Tests
 

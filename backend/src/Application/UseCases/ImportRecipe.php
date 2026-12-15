@@ -17,6 +17,15 @@ final class ImportRecipe
         private readonly IngredientRepository $ingredients,
     ) {}
 
+    /**
+     * @return array{
+     *     name: string,
+     *     servings: int|null,
+     *     source_url: string,
+     *     steps: string|null,
+     *     items: list<array{line: string, name: string, amount: float|null, unit: string|null, ingredient_id: int|null}>
+     * }
+     */
     public function preview(string $url): array
     {
         $recipe = $this->source->fetch($url);

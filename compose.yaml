@@ -17,7 +17,8 @@ services:
       DB_DATABASE: meal_assist
       DB_USERNAME: meal
       DB_PASSWORD: meal
-    command: sh -c "composer install --no-interaction && php artisan serve --host=0.0.0.0 --port=8000"
+    # php -S statt artisan serve: serve verwirft Env-Variablen, die auch in .env stehen (DB_*)
+    command: sh -c "composer install --no-interaction && php -S 0.0.0.0:8000 -t public public/index.php"
     depends_on:
       db:
         condition: service_healthy

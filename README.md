@@ -48,6 +48,16 @@ php artisan serve
 
 Die API liegt unter `http://localhost:8000/api/v1`. Die OpenAPI-Doku (Scramble) gibt es lokal unter `/docs/api`.
 
+### Mit Docker (PHP + MySQL wie auf KAS)
+
+```bash
+UID=$(id -u) GID=$(id -g) docker compose up -d --build
+docker compose exec app php artisan migrate
+docker compose exec app php artisan app:create-user du@example.de
+```
+
+Die API läuft dann auf `http://localhost:8000`, MySQL auf `127.0.0.1:3307` (User/Passwort/DB: `meal`/`meal`/`meal_assist`). Logs und Container-Status siehst du in `lazydocker`. Stoppen mit `docker compose down`, Datenbank zurücksetzen mit `docker compose down -v`.
+
 ### Tests
 
 ```bash

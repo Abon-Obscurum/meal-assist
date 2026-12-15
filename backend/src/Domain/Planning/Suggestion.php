@@ -15,8 +15,8 @@ final readonly class Suggestion
     public function __construct(
         public Recipe $recipe,
         public float $score,
-        public array $breakdown,
-        public array $substitutions = [],
+        /** @var array<string, float> */ public array $breakdown,
+        /** @var list<Substitution> */ public array $substitutions = [],
     ) {}
 
     /** @return array<int, int> */

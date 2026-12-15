@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use Domain\Recipe\Recipe;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @property-read Recipe $resource */
 class RecipeResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -23,14 +25,7 @@ class RecipeResource extends JsonResource
             'rating_avg' => $this->resource->ratingAvg,
             'times_cooked' => $this->resource->timesCooked,
             'last_cooked_at' => $this->resource->lastCookedAt?->format(DATE_ATOM),
-            'items' => array_map(fn ($i) => [
-                'ingredient_id' => $i->ingredientId,
-                'component_id' => $i->componentId,
-                'amount' => $i->quantity->amount,
-                'unit' => $i->quantity->unit->code,
-                'role' => $i->role->value,
-                'optional' => $i->optional,
-            ], $this->resource->items),
+            'items' => RecipeItemResource::collection($this->resource->items),
         ];
     }
 }

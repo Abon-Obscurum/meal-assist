@@ -25,12 +25,12 @@ final class Ingredient
         public readonly string $name,
         public readonly Category $category,
         public readonly Dimension $primaryDimension,
-        public readonly array $conversions = [],
+        /** @var list<UnitConversion> */ public readonly array $conversions = [],
         public readonly bool $isStaple = false,
         public readonly ?int $substitutionGroupId = null,
         public readonly SubstitutionQuality $substitutionQuality = SubstitutionQuality::Equal,
         public readonly ?float $packageSize = null, // in Basiseinheit
-        public readonly array $aliases = [],
+        /** @var list<string> */ public readonly array $aliases = [],
     ) {
         if (trim($name) === '') {
             throw new InvalidArgumentException('Name darf nicht leer sein');

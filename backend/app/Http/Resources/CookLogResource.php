@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use Domain\Cooking\CookLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @property-read CookLog $resource */
 class CookLogResource extends JsonResource
 {
     public function toArray(Request $request): array

@@ -9,6 +9,6 @@ final readonly class PlanSlot
     /** @param list<Suggestion> $alternatives */
     public function __construct(
         public Suggestion $chosen,
-        public array $alternatives,
+        /** @var list<Suggestion> */ public array $alternatives,
     ) {}
 }

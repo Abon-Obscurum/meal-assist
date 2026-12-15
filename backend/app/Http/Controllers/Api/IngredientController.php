@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SaveIngredientRequest;
 use App\Http\Resources\IngredientResource;
 use Application\UseCases\ManageIngredients;
 use Application\UseCases\MergeIngredients;
@@ -15,7 +16,6 @@ use Domain\Ingredient\UnitConversion;
 use Domain\Shared\Dimension;
 use Domain\Shared\Units;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class IngredientController extends Controller
 {
@@ -33,14 +33,14 @@ class IngredientController extends Controller
         return new IngredientResource($this->ingredients->get($ingredient));
     }
 
-    public function store(Request $request)
+    public function store(SaveIngredientRequest $request)
     {
         $saved = $this->ingredients->save($this->fromRequest($request, null));
 
         return (new IngredientResource($saved))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, int $ingredient)
+    public function update(SaveIngredientRequest $request, int $ingredient)
     {
         $this->ingredients->get($ingredient);
 
@@ -61,22 +61,9 @@ class IngredientController extends Controller
         return new IngredientResource($merge->merge($ingredient, (int) $data['source_id']));
     }
 
-    private function fromRequest(Request $request, ?int $id): Ingredient
+    private function fromRequest(SaveIngredientRequest $request, ?int $id): Ingredient
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => ['required', Rule::enum(Category::class)],
-            'primary_dimension' => ['required', Rule::enum(Dimension::class)],
-            'conversions' => 'array',
-            'conversions.*.unit' => ['required', 'distinct', self::UNITS],
-            'conversions.*.amount' => 'required|numeric|gt:0',
-            'is_staple' => 'boolean',
-            'substitution_group_id' => 'nullable|integer',
-            'substitution_quality' => [Rule::enum(SubstitutionQuality::class)],
-            'package_size' => 'nullable|numeric|gt:0',
-            'aliases' => 'array',
-            'aliases.*' => 'required|string|max:255|distinct:ignore_case',
-        ]);
+        $data = $request->validated();
 
         return new Ingredient(
             $id,

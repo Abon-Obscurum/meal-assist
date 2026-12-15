@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SavePlanRequest;
 use App\Http\Resources\PlanResource;
 use Application\UseCases\ManagePlans;
 use Domain\Plan\Plan;
 use Domain\Plan\PlannedRecipe;
-use Illuminate\Http\Request;
 
 class PlanController extends Controller
 {
@@ -25,12 +25,12 @@ class PlanController extends Controller
         return $this->resource($this->plans->get($plan));
     }
 
-    public function store(Request $request)
+    public function store(SavePlanRequest $request)
     {
         return $this->resource($this->save($request, null))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, int $plan)
+    public function update(SavePlanRequest $request, int $plan)
     {
         return $this->resource($this->save($request, $plan));
     }
@@ -47,18 +47,9 @@ class PlanController extends Controller
         return (new PlanResource($plan))->additional(['hints' => (object) $this->plans->hints($plan)]);
     }
 
-    private function save(Request $request, ?int $id): Plan
+    private function save(SavePlanRequest $request, ?int $id): Plan
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'portions_per_day' => 'integer|min:1',
-            'entries' => 'required|array|min:1',
-            'entries.*.recipe_id' => 'required|integer',
-            'entries.*.portions' => 'required|integer|min:1|max:100',
-            'entries.*.substitutions' => 'array',
-            'entries.*.substitutions.*.from_id' => 'required|integer',
-            'entries.*.substitutions.*.to_id' => 'required|integer',
-        ]);
+        $data = $request->validated();
         $entries = array_map(fn (array $e) => new PlannedRecipe(
             (int) $e['recipe_id'],
             (int) $e['portions'],

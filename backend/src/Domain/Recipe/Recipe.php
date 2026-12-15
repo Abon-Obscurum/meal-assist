@@ -15,7 +15,7 @@ final class Recipe
         public readonly string $name,
         public readonly RecipeType $type,
         public readonly int $servings,
-        public readonly array $items,
+        /** @var list<RecipeItem> */ public readonly array $items,
         public readonly int $keepsDays = 3,
         public readonly bool $freezable = false,
         public readonly ?string $sourceUrl = null,

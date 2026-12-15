@@ -14,7 +14,7 @@ final readonly class PlannedRecipe
         public int $portions,
         public ?int $dayFrom = null,
         public ?int $dayTo = null,
-        public array $substitutions = [],
+        /** @var array<int, int> */ public array $substitutions = [],
     ) {
         if ($portions < 1) {
             throw new InvalidArgumentException('Portionen müssen >= 1 sein');

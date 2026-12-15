@@ -12,7 +12,7 @@ final class ShoppingList
     public function __construct(
         public readonly ?int $id,
         public readonly ?int $planId,
-        public readonly array $items,
+        /** @var list<ShoppingItem> */ public readonly array $items,
         public readonly ?DateTimeImmutable $createdAt = null,
     ) {}
 }

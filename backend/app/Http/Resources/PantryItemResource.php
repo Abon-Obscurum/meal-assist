@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use Domain\Pantry\PantryItem;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @property-read PantryItem $resource */
 class PantryItemResource extends JsonResource
 {
     public function toArray(Request $request): array

@@ -12,7 +12,7 @@ final class Plan
     public function __construct(
         public readonly ?int $id,
         public readonly string $name,
-        public readonly array $entries,
+        /** @var list<PlannedRecipe> */ public readonly array $entries,
         public readonly ?DateTimeImmutable $createdAt = null,
     ) {}
 
